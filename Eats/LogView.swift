@@ -4,7 +4,10 @@ struct LogView: View {
     @Environment(ChatGPTAccount.self) private var account
     @Environment(FoodLog.self) private var log
     @Environment(ReminderCoordinator.self) private var reminders
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.scenePhase) private var scenePhase
     @State private var text = ""
+    @State private var voice = VoiceInput()
     @State private var editing: Entry?
     @State private var showingReminders = false
     @State private var showingSettings = false
@@ -69,38 +72,119 @@ struct LogView: View {
             }
             .sheet(isPresented: $showingSettings) { SettingsView() }
             .sheet(isPresented: $showingSignIn) { ChatGPTSignInView() }
+            .sensoryFeedback(.impact(weight: .light), trigger: voice.isRecording)
+            .onChange(of: scenePhase) { _, phase in
+                if phase != .active, voice.isRecording { voice.stop() }
+            }
+            .onDisappear {
+                if voice.isRecording || voice.isStarting { voice.stop() }
+            }
+            #if DEBUG
+            .onAppear {
+                if ProcessInfo.processInfo.arguments.contains("--preview-filled") {
+                    text = "1 medium navel orange"
+                }
+            }
+            #endif
         }
     }
 
+    private var canSend: Bool {
+        !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
     private var composer: some View {
-        HStack(alignment: .bottom, spacing: 8) {
-            if account.isSignedIn {
-                TextField("What did you eat?", text: $text, axis: .vertical)
-                    .lineLimit(1...4)
-                    .focused($typing)
-                    .padding(.horizontal, 18)
-                    .padding(.vertical, 13)
-                    .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 24))
-                Button("Add", systemImage: "arrow.up", action: send)
-                    .labelStyle(.iconOnly)
-                    .font(.headline)
+        VStack(alignment: .leading, spacing: 6) {
+            if let error = voice.errorMessage {
+                Label(error, systemImage: "exclamationmark.triangle")
+                    .font(.footnote)
+                    .foregroundStyle(.orange)
+                    .padding(.horizontal, 8)
+            }
+            HStack(alignment: .bottom, spacing: 8) {
+                #if DEBUG
+                let showComposer = account.isSignedIn || ProcessInfo.processInfo.arguments.contains("--preview-composer")
+                #else
+                let showComposer = account.isSignedIn
+                #endif
+                if showComposer {
+                    voiceButton
+                    TextField(voice.isRecording ? "Listening…" : "What did you eat?", text: $text, axis: .vertical)
+                        .lineLimit(1...4)
+                        .focused($typing)
+                        .frame(minHeight: 22)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
+                        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 24))
+                    sendButton
+                } else {
+                    Button { showingSignIn = true } label: {
+                        Text("Sign in with ChatGPT").font(.headline).frame(maxWidth: .infinity)
+                    }
                     .buttonStyle(.glassProminent)
-                    .buttonBorderShape(.circle)
-                    .controlSize(.large)
-                    .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            } else {
-                Button { showingSignIn = true } label: {
-                    Text("Sign in with ChatGPT").font(.headline).frame(maxWidth: .infinity)
+                    .controlSize(.extraLarge)
                 }
-                .buttonStyle(.glassProminent)
-                .controlSize(.extraLarge)
             }
         }
         .padding(.horizontal)
         .padding(.bottom, 8)
     }
 
+    private var voiceButton: some View {
+        Button {
+            typing = false
+            Task {
+                await voice.toggle(text: text) { updated in
+                    text = updated
+                }
+            }
+        } label: {
+            Group {
+                if voice.isStarting {
+                    ProgressView()
+                        .tint(colorScheme == .light ? .black : .white)
+                } else {
+                    Image(systemName: voice.isRecording ? "stop.fill" : "mic.fill")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(voice.isRecording ? .white : (colorScheme == .light ? .black : .white))
+                        .contentTransition(.symbolEffect(.replace))
+                }
+            }
+            .frame(width: 46, height: 46)
+            .circleSurface(fill: voice.isRecording ? .red : nil)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(voice.isRecording ? "Stop recording" : "Dictate meal")
+    }
+
+    private var sendButton: some View {
+        Button(action: send) {
+            Image(systemName: "arrow.up")
+                .font(.system(size: 17, weight: .bold))
+                .foregroundStyle(sendGlyphColor)
+                .frame(width: 46, height: 46)
+                .circleSurface(fill: canSend ? brandOrange : nil)
+        }
+        .buttonStyle(.plain)
+        .disabled(!canSend)
+        .accessibilityLabel("Add meal")
+    }
+
+    private var brandOrange: Color {
+        colorScheme == .light
+            ? Color(red: 0.78, green: 0.34, blue: 0.13)
+            : Color(red: 1.0, green: 0.55, blue: 0.30)
+    }
+
+    private var sendGlyphColor: Color {
+        if canSend {
+            return .black
+        }
+        return colorScheme == .light ? .black.opacity(0.45) : .white.opacity(0.45)
+    }
+
     private func send() {
+        if voice.isRecording || voice.isStarting { voice.stop() }
         let note = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !note.isEmpty else { return }
         text = ""
@@ -174,5 +258,18 @@ struct LogView: View {
                 .monospacedDigit()
         }
         .textCase(nil)
+    }
+}
+
+private extension View {
+    /// Solid circle when a fill is given (glass would wash it out), otherwise interactive glass.
+    @ViewBuilder
+    func circleSurface(fill: Color?) -> some View {
+        if let fill {
+            background(fill, in: .circle)
+                .contentShape(.circle)
+        } else {
+            glassEffect(.regular.interactive(), in: .circle)
+        }
     }
 }

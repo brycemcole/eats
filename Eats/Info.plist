@@ -35,10 +35,14 @@
 	<array>
 		<string>com.brycecole.eats.reminders-refresh</string>
 	</array>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Eats uses the microphone to transcribe what you ate into a food log entry.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Eats reads your nutrition, activity, workouts, body measurements, sleep, vitals, blood glucose, symptoms, mood, and profile so it can sync entries and personalize reminders.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Eats saves calories, macros, vitamins, minerals, water, and caffeine for the food you log to the Health app.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Eats uses speech recognition to turn your voice note into text so you can log meals without typing.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>

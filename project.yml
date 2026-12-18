@@ -28,6 +28,8 @@ targets:
         UILaunchScreen: {}
         NSHealthUpdateUsageDescription: Eats saves calories, macros, vitamins, minerals, water, and caffeine for the food you log to the Health app.
         NSHealthShareUsageDescription: Eats reads your nutrition, activity, workouts, body measurements, sleep, vitals, blood glucose, symptoms, mood, and profile so it can sync entries and personalize reminders.
+        NSMicrophoneUsageDescription: Eats uses the microphone to transcribe what you ate into a food log entry.
+        NSSpeechRecognitionUsageDescription: Eats uses speech recognition to turn your voice note into text so you can log meals without typing.
         UIBackgroundModes: [fetch]
         BGTaskSchedulerPermittedIdentifiers: [com.brycecole.eats.reminders-refresh]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
