@@ -1,0 +1,41 @@
+name: Eats
+options:
+  bundleIdPrefix: com.brycecole
+  deploymentTarget:
+    iOS: "26.0"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    DEVELOPMENT_TEAM: A792L5W262
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Eats:
+    type: application
+    platform: iOS
+    sources: [Eats]
+    entitlements:
+      path: Eats/Eats.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+    info:
+      path: Eats/Info.plist
+      properties:
+        CFBundleDisplayName: Eats
+        UILaunchScreen: {}
+        NSHealthUpdateUsageDescription: Eats saves the calories and nutrients of food you log to the Health app.
+        NSHealthShareUsageDescription: Eats reads back its own food entries so it can update or remove them.
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        CFBundleURLTypes:
+          - CFBundleURLName: com.brycecole.eats
+            CFBundleURLSchemes: [eats]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.brycecole.eats
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
