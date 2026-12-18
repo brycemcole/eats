@@ -3,8 +3,10 @@ import SwiftUI
 struct LogView: View {
     @Environment(ChatGPTAccount.self) private var account
     @Environment(FoodLog.self) private var log
+    @Environment(ReminderCoordinator.self) private var reminders
     @State private var text = ""
     @State private var editing: Entry?
+    @State private var showingReminders = false
     @State private var showingSettings = false
     @State private var showingSignIn = false
     @FocusState private var typing: Bool
@@ -48,10 +50,23 @@ struct LogView: View {
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Eats")
             .toolbar {
-                Button("Settings", systemImage: "gearshape") { showingSettings = true }
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button(
+                        "Reminders",
+                        systemImage: reminders.upcoming.isEmpty ? "bell" : "bell.badge"
+                    ) {
+                        showingReminders = true
+                    }
+                    Button("Settings", systemImage: "gearshape") { showingSettings = true }
+                }
             }
             .safeAreaBar(edge: .bottom) { composer }
             .sheet(item: $editing) { EntryView(entry: $0) }
+            .sheet(isPresented: $showingReminders) {
+                NavigationStack {
+                    RemindersView(showsCloseButton: true)
+                }
+            }
             .sheet(isPresented: $showingSettings) { SettingsView() }
             .sheet(isPresented: $showingSignIn) { ChatGPTSignInView() }
         }

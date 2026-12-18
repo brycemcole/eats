@@ -3,10 +3,13 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(ChatGPTAccount.self) private var account
+    @Environment(FoodLog.self) private var log
+    @Environment(ReminderCoordinator.self) private var reminders
     @Environment(\.dismiss) private var dismiss
     @AppStorage("chatgptModel") private var model = ChatGPTClient.defaultModel
     @State private var models: [CodexModel] = []
     @State private var showingSignIn = false
+    @State private var confirmingReprocessAll = false
 
     var body: some View {
         NavigationStack {
@@ -24,14 +27,84 @@ struct SettingsView: View {
                             }
                             ForEach(models) { Text($0.name).tag($0.slug) }
                         }
-                        Button("Sign Out", role: .destructive) { account.signOut() }
+                        Button("Sign Out", role: .destructive) {
+                            account.signOut()
+                            Task { await reminders.handleSignOut() }
+                        }
                     } else {
                         Button("Sign in with ChatGPT") { showingSignIn = true }
                     }
                 } header: {
                     Text("ChatGPT")
                 } footer: {
-                    Text("What you type, plus your recent food entries, is sent to ChatGPT to look up nutrition.")
+                    Text("What you type and your recent food entries are sent to ChatGPT to look up nutrition. When Smart Reminders are on, your Health profile summary is also sent to plan reminders.")
+                }
+
+                Section("Reminders") {
+                    NavigationLink {
+                        RemindersView()
+                    } label: {
+                        LabeledContent("Smart Reminders", value: remindersStatus)
+                    }
+                }
+
+                Section {
+                    if reminders.needsHealthPrompt {
+                        Button {
+                            Task { await reminders.connectHealthOnly(entries: log.entries) }
+                        } label: {
+                            HStack {
+                                Text("Grant Full Health Access")
+                                Spacer()
+                                if reminders.isRequestingPermissions {
+                                    ProgressView().controlSize(.small)
+                                }
+                            }
+                        }
+                        .disabled(reminders.isRequestingPermissions)
+                    } else {
+                        LabeledContent("Health Access", value: "Requested")
+                    }
+
+                    if log.isReprocessing {
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack {
+                                Text("Reprocessing \(min(log.reprocessCompleted + 1, log.reprocessTotal)) of \(log.reprocessTotal)")
+                                Spacer()
+                                ProgressView().controlSize(.small)
+                            }
+                            if !log.reprocessCurrentTitle.isEmpty {
+                                Text(log.reprocessCurrentTitle)
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Button("Stop", role: .destructive) { log.cancelReprocess() }
+                        }
+                    } else if account.isSignedIn && !log.entries.isEmpty {
+                        if log.missingNutrientsCount > 0 {
+                            Button {
+                                log.reprocessEntries(includeAll: false, account: account)
+                            } label: {
+                                LabeledContent("Reprocess Missing Nutrients", value: "\(log.missingNutrientsCount)")
+                            }
+                        } else {
+                            Button("Reprocess All Entries") {
+                                confirmingReprocessAll = true
+                            }
+                        }
+                    } else if !log.entries.isEmpty {
+                        LabeledContent("Missing Nutrients", value: "\(log.missingNutrientsCount)")
+                    }
+
+                    if let error = log.reprocessError {
+                        Label(error, systemImage: "exclamationmark.triangle")
+                            .font(.subheadline)
+                            .foregroundStyle(.orange)
+                    }
+                } header: {
+                    Text("Health")
+                } footer: {
+                    Text("Writes all \(NutrientField.all.count) nutrition types (including vitamins, minerals, water, and caffeine) and requests read access across your Health profile. Reprocessing fills missing nutrients and re-saves each entry to Health on its original date without changing servings or timestamps. Manage individual permissions in Health → Sharing → Apps → Eats.")
                 }
             }
             .navigationTitle("Settings")
@@ -41,13 +114,32 @@ struct SettingsView: View {
                     Button(role: .close) { dismiss() }
                 }
             }
+            .confirmationDialog(
+                "Reprocess all \(log.entries.count) entries?",
+                isPresented: $confirmingReprocessAll,
+                titleVisibility: .visible
+            ) {
+                Button("Reprocess All") {
+                    log.reprocessEntries(includeAll: true, account: account)
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("ChatGPT will re-check vitamins, minerals, water, and caffeine for each entry and update Apple Health on its original date.")
+            }
             .sheet(isPresented: $showingSignIn) { ChatGPTSignInView() }
             .task(id: account.isSignedIn) {
+                await reminders.refreshStatus()
                 guard account.isSignedIn else { models = []; return }
                 model = await ModelResolver.resolve(account: account, current: model)
                 models = (try? await ChatGPTClient(account: account).models()) ?? []
             }
         }
+    }
+
+    private var remindersStatus: String {
+        guard reminders.preferences.isEnabled else { return "Off" }
+        let count = reminders.upcoming.count
+        return count == 0 ? "On" : "\(count) scheduled"
     }
 }
 

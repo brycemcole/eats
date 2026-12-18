@@ -26,8 +26,10 @@ targets:
       properties:
         CFBundleDisplayName: Eats
         UILaunchScreen: {}
-        NSHealthUpdateUsageDescription: Eats saves the calories and nutrients of food you log to the Health app.
-        NSHealthShareUsageDescription: Eats reads back its own food entries so it can update or remove them.
+        NSHealthUpdateUsageDescription: Eats saves calories, macros, vitamins, minerals, water, and caffeine for the food you log to the Health app.
+        NSHealthShareUsageDescription: Eats reads your nutrition, activity, workouts, body measurements, sleep, vitals, blood glucose, symptoms, mood, and profile so it can sync entries and personalize reminders.
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [com.brycecole.eats.reminders-refresh]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         CFBundleURLTypes:
           - CFBundleURLName: com.brycecole.eats

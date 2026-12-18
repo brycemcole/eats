@@ -18,15 +18,28 @@ struct EntryView: View {
                     Text([entry.serving, entry.note].filter { !$0.isEmpty }.joined(separator: ". "))
                 }
                 Section("Nutrition") {
-                    amount("Calories", \.calories, "cal")
-                    amount("Protein", \.protein, "g")
-                    amount("Carbs", \.carbs, "g")
-                    amount("Sugar", \.sugar, "g")
-                    amount("Fiber", \.fiber, "g")
-                    amount("Fat", \.fat, "g")
-                    amount("Saturated fat", \.saturatedFat, "g")
-                    amount("Sodium", \.sodium, "mg")
-                    amount("Cholesterol", \.cholesterol, "mg")
+                    ForEach(NutrientField.core, id: \.key) { field in
+                        nutrientRow(field)
+                    }
+                    ForEach(NutrientField.extra.filter { value(for: $0) > 0 }, id: \.key) { field in
+                        nutrientRow(field)
+                    }
+                }
+                let vitamins = NutrientField.vitamins.filter { value(for: $0) > 0 }
+                if !vitamins.isEmpty {
+                    Section("Vitamins") {
+                        ForEach(vitamins, id: \.key) { field in
+                            nutrientRow(field)
+                        }
+                    }
+                }
+                let minerals = NutrientField.minerals.filter { value(for: $0) > 0 }
+                if !minerals.isEmpty {
+                    Section("Minerals") {
+                        ForEach(minerals, id: \.key) { field in
+                            nutrientRow(field)
+                        }
+                    }
                 }
                 Section("Source") {
                     if let url = URL(string: entry.sourceURL), url.scheme?.hasPrefix("http") == true {
@@ -65,8 +78,11 @@ struct EntryView: View {
         }
     }
 
-    private func amount(_ label: String, _ path: KeyPath<Nutrients, Double>, _ unit: String) -> some View {
-        let value = entry.perServing[keyPath: path] * entry.servings
-        return LabeledContent(label, value: "\(value.formatted(.number.precision(.fractionLength(0...1)))) \(unit)")
+    private func value(for field: NutrientField) -> Double {
+        entry.perServing[keyPath: field.path] * entry.servings
+    }
+
+    private func nutrientRow(_ field: NutrientField) -> some View {
+        LabeledContent(field.label, value: field.format(value(for: field)))
     }
 }

@@ -8,12 +8,14 @@
 
 /* Begin PBXBuildFile section */
 		0FAA366742BDDA24FDD33C15 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 56BDF6F3C863BEB7E4FB1D05 /* Assets.xcassets */; };
+		15CF8616F269C0B3BE016509 /* Reminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5EDA9C6614C6ACDEA5B5DDC /* Reminders.swift */; };
 		29677C7A90D9C96014588FD9 /* ChatGPTAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = F33FC1E78018EBBA33351F83 /* ChatGPTAuth.swift */; };
 		314136DF7D14A2BCA8FDF602 /* EntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC7DAB2EEE4162541C15219E /* EntryView.swift */; };
 		52A5BBBED78D56386BEA9540 /* ChatGPTClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6424597DA6D68B32D0E4115C /* ChatGPTClient.swift */; };
 		557F5E39D846C6476FD93E57 /* LogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8966B8EE5950267DB4FAD47D /* LogView.swift */; };
 		6D4892E35542BC3A9E4F4F2F /* EatsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CC270B6AA5BD4B7C4CE15EF /* EatsApp.swift */; };
 		7314E41A662CEA928351A811 /* Health.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1209713C742B5C5A79A54B6D /* Health.swift */; };
+		A508DB352C2F9D49664402EA /* RemindersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FC7C7FA63A15707A960856F /* RemindersView.swift */; };
 		A7AB40C4F01630937BABC82A /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA9FB181948C2D331A7D0C54 /* Models.swift */; };
 		C127F2CFC1184E3F27FD94A4 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 544D32BA8B12A2BB05522D91 /* SettingsView.swift */; };
 /* End PBXBuildFile section */
@@ -27,7 +29,9 @@
 		56BDF6F3C863BEB7E4FB1D05 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		6424597DA6D68B32D0E4115C /* ChatGPTClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTClient.swift; sourceTree = "<group>"; };
 		8966B8EE5950267DB4FAD47D /* LogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogView.swift; sourceTree = "<group>"; };
+		8FC7C7FA63A15707A960856F /* RemindersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemindersView.swift; sourceTree = "<group>"; };
 		A46039389548AECD5505A81A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		A5EDA9C6614C6ACDEA5B5DDC /* Reminders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reminders.swift; sourceTree = "<group>"; };
 		AC7DAB2EEE4162541C15219E /* EntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntryView.swift; sourceTree = "<group>"; };
 		CA9FB181948C2D331A7D0C54 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		F33FC1E78018EBBA33351F83 /* ChatGPTAuth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTAuth.swift; sourceTree = "<group>"; };
@@ -63,6 +67,8 @@
 				A46039389548AECD5505A81A /* Info.plist */,
 				8966B8EE5950267DB4FAD47D /* LogView.swift */,
 				CA9FB181948C2D331A7D0C54 /* Models.swift */,
+				A5EDA9C6614C6ACDEA5B5DDC /* Reminders.swift */,
+				8FC7C7FA63A15707A960856F /* RemindersView.swift */,
 				544D32BA8B12A2BB05522D91 /* SettingsView.swift */,
 			);
 			path = Eats;
@@ -146,6 +152,8 @@
 				7314E41A662CEA928351A811 /* Health.swift in Sources */,
 				557F5E39D846C6476FD93E57 /* LogView.swift in Sources */,
 				A7AB40C4F01630937BABC82A /* Models.swift in Sources */,
+				15CF8616F269C0B3BE016509 /* Reminders.swift in Sources */,
+				A508DB352C2F9D49664402EA /* RemindersView.swift in Sources */,
 				C127F2CFC1184E3F27FD94A4 /* SettingsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
